@@ -93,7 +93,8 @@ Content-Type: application/json
 
 {
   "space_id": "TENANT_GENERAL_SPACE_ID",
-  "title": "FansContest Daily",
+  "title": "FC Daily",
+  "hide_from_feed": true,
   "time_zone": "Africa/Lagos",
   "creation_time": "04:00",
   "start_time": "19:00",
@@ -111,6 +112,8 @@ Content-Type: application/json
   "enabled": false
 }
 ```
+
+The optional `hide_from_feed` setting defaults to false. When enabled, feed reads hide items linked to Contests created by this scheduler, including earlier editions. Daily still lists eligible Contests. Manual Contests in the same Space keep ordinary feed visibility. Turning the setting off restores visibility.
 
 When the tenant is ready to enable the Automated Contest Scheduler, send
 `PUT /v2/contest-schedulers/{id}` with the returned settings ID and the full
