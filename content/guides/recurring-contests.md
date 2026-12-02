@@ -93,7 +93,8 @@ Content-Type: application/json
 
 {
   "space_id": "TENANT_GENERAL_SPACE_ID",
-  "title": "FansContest Daily",
+  "title": "FC Daily",
+  "publish_to_feed": false,
   "time_zone": "Africa/Lagos",
   "creation_time": "04:00",
   "start_time": "19:00",
@@ -111,6 +112,8 @@ Content-Type: application/json
   "enabled": false
 }
 ```
+
+The optional `publish_to_feed` setting defaults to true. Each newly scheduled Contest keeps the setting in effect at creation. Set it to false to skip feed items for that edition throughout its lifecycle, including countdowns and results. The Contest still appears in Daily. Earlier editions keep their original publication behavior. Manually created Contests publish as usual.
 
 When the tenant is ready to enable the Automated Contest Scheduler, send
 `PUT /v2/contest-schedulers/{id}` with the returned settings ID and the full
