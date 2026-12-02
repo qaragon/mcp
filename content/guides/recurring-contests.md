@@ -94,7 +94,7 @@ Content-Type: application/json
 {
   "space_id": "TENANT_GENERAL_SPACE_ID",
   "title": "FC Daily",
-  "hide_from_feed": true,
+  "publish_to_feed": false,
   "time_zone": "Africa/Lagos",
   "creation_time": "04:00",
   "start_time": "19:00",
@@ -113,7 +113,7 @@ Content-Type: application/json
 }
 ```
 
-The optional `hide_from_feed` setting defaults to false. When enabled, feed reads hide items linked to Contests created by this scheduler, including earlier editions. Daily still lists eligible Contests. Manual Contests in the same Space keep ordinary feed visibility. Turning the setting off restores visibility.
+The optional `publish_to_feed` setting defaults to true. Each newly scheduled Contest keeps the setting in effect at creation. Set it to false to skip feed items for that edition throughout its lifecycle, including countdowns and results. The Contest still appears in Daily. Earlier editions keep their original publication behavior. Manually created Contests publish as usual.
 
 When the tenant is ready to enable the Automated Contest Scheduler, send
 `PUT /v2/contest-schedulers/{id}` with the returned settings ID and the full
