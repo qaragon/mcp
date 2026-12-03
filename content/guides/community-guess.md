@@ -4,7 +4,7 @@ Word Chain, Word Reveal and Fans Feud community variants are ordinary `guess` Co
 
 ## Select prepared content
 
-`GET /v2/answer-boards?kind=word_reveal&limit=20` returns board IDs, prompts and answer counts. Supported kinds are `word_chain`, `word_reveal` and `fans_feud`. Pass the final returned ID as `after` for another page. The catalog never returns accepted answer text. Creation and gameplay perform no AI calls; generation/review is a separate content-preparation operation.
+`GET /v2/answer-boards/community?kind=word_reveal&limit=20` returns board IDs, prompts and answer counts. Supported kinds are `word_chain`, `word_reveal` and `fans_feud`. Pass the final returned ID as `after` for another page. The catalog never returns accepted answer text. Creation and gameplay perform no AI calls; generation/review is a separate content-preparation operation.
 
 Selecting a shared Word Chain or Word Reveal board requires library publication approval, including direct board IDs. See [content review](qaragon://guides/content-review) for generation and the platform-admin approval API.
 
@@ -20,7 +20,7 @@ A signed-in creator can save a Word Chain or Word Reveal board and reuse it in t
 {"kind":"word_chain","prompt":"Complete the chain","answers":["Coffee","Cup","Cake"]}
 ```
 
-The response contains the board ID, kind, prompt and answer count. Pass that ID as `board_id` during Contest creation, or retrieve it later from `GET /v2/answer-boards?kind=word_chain&scope=mine`. Only the creator can list and select the board. It is ready to use immediately and stays outside the shared catalog and publication queue.
+The response contains the board ID, kind, prompt and answer count. Pass that ID as `board_id` during Contest creation, or retrieve it later from `GET /v2/answer-boards?kind=word_chain`. Only the creator can list and select the board. It is ready to use immediately and stays outside the shared catalog and publication queue.
 
 ## Create an ordinary Contest
 
