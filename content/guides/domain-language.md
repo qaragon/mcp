@@ -216,6 +216,7 @@ For a final-board Contest, processed submission recording means the final answer
 | **Media** | An image or video attached to a question or submitted as a Creative entry. Its role depends on the Contest type. |
 | **Difficulty** | A classification of content challenge used in selection and presentation. Its meaning depends on the content family. |
 | **Answer board** | A prompt and an ordered set of accepted answers, with any prepared context or answer values. It does not imply teams, steals or a host. |
+| **Private answer board** | A Word Chain or Word Reveal board authored by a Platform Identity for reuse in its own ordinary Contests within the same tenant. |
 | **Answer** | A word or phrase that a Guess Contest accepts. It is a guess target, rather than a selectable Vote option. |
 | **Answer position** | An answer's place in the board. Its display position is distinct from its identity and from whether position affects grading. |
 | **Matching rule** | The rule comparing submitted answers with accepted answers: any order matches the answer set, while by position compares corresponding slots. |

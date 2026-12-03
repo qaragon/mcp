@@ -47,7 +47,7 @@ the server clock; clients do not supply either audit value. Repeating the
 same decision keeps its audit. A new decision replaces the current publication
 state. Re-importing the same content does not reset that decision.
 
-Only approved Word Chain/Word Reveal items appear in the ordinary
+Only approved shared Word Chain/Word Reveal items appear in the ordinary
 `GET /v2/answer-boards` catalog, resolve by `board_id` during Contest creation,
 or get selected from a shared library for a hosted draft. Pending/rejected IDs
 cannot bypass that rule. Existing Contests and Games retain their committed
