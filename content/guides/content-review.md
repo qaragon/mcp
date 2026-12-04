@@ -78,3 +78,22 @@ reuse the owning generation services and approval decisions. Global generation r
 disabled until explicitly configured. Tenant daily jobs opt in separately;
 FansContest bootstraps Nigeria without enabling paid generation. Prediction, Quiz, Moment and Creative ingestion
 are outside this approval change.
+
+## Creator suggestions
+
+An authenticated tenant acting for a creator can request one editable suggestion with
+`POST /v2/answer-boards/suggestions`, a `kind` of `word_chain` or `word_reveal`,
+and a `brief` of up to 300 characters. The synchronous success response contains
+`data.kind`, `data.prompt` and ordered `data.answers`. To keep the board, the
+creator explicitly saves it using the private-board create operation. Creators can
+request a difficulty in the brief or describe their audience (for example, first
+graders). When the brief gives no difficulty guidance, the suggestion defaults to medium.
+
+Platform operators set `tenants.ai_board_limit` to the tenant's allowance. The
+default of zero disables suggestions. A successful suggestion uses one unit in its
+UTC calendar month across both games. Each request checks usage before generation.
+Requests already in flight can succeed and take the total over the limit. Once
+usage reaches or exceeds the limit, new requests receive HTTP 429 with
+`quota_exhausted`. A disabled allowance returns HTTP 403 with
+`suggestions_disabled`. Scheduled library jobs continue to populate the
+publication queue independently.
