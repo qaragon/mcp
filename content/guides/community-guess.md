@@ -22,6 +22,8 @@ A signed-in creator can save a Word Chain or Word Reveal board and reuse it in t
 
 The response contains the board ID, kind, prompt and answer count. Pass that ID as `board_id` during Contest creation, or retrieve it later from `GET /v2/answer-boards?kind=word_chain`. Only the creator can list and select the board. It is ready to use immediately and stays outside the shared catalog and publication queue.
 
+To open a saved board for editing, call `GET /v2/answer-boards/{id}` as its creator. This owner-only detail includes ordered `answers`. Replace the prompt and answers with `PUT` to the same URL using the creation payload and the original kind. Use `DELETE` on that URL to remove it. Only private boards in the acting creator’s tenant support these operations. Existing Contests retain their saved answers and clues.
+
 ## Create an ordinary Contest
 
 Use the shared `POST /v2/contests` route with normal Space, title, timing, reward and grouping properties, plus:
