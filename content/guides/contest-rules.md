@@ -56,7 +56,7 @@ The MC/Moment result flow is:
 
 1. Grade answers to obtain raw points and a raw percentage score.
 2. Determine each participant's zone within their Contest group and apply its deduction.
-3. Rank adjusted percentage scores descending. Earlier accepted submission time resolves equal adjusted scores.
+3. Rank adjusted percentage scores descending. Earlier accepted submission time (microseconds) resolves equal adjusted scores, followed by lower Contest submission number for an exact tie. Older event snapshots retain their available whole-second precision.
 4. Assign global and group ranks. Select winners using group rank, `winners_per_group` and the minimum adjusted score of 25%.
 
 Zone Advantage zero still leaves step 3's submission-time tie-break in effect. A queue delay does not replace the accepted timestamp with processing time.
@@ -87,7 +87,8 @@ Code Swap uses a different cooperative mechanic: members exchange codes within a
 | --- | --- | --- | --- |
 | MC / Quiz / Moment | Optional; zero disables deductions. | One group, system or open. | Group winning places; minimum adjusted score 25%; equal scores ordered by accepted submission time. |
 | Prediction | Unavailable. | One group, system or open. | Group winning places; minimum raw percentage 25%; equal scores ordered by accepted submission time. |
-| Guess final-board, including Word Chain / Word Reveal | Unavailable. | One group, system or open. | Positive scores at the winning cutoff qualify, including ties; time does not break score ties. |
+| Word Chain and Word Reveal | Unavailable. | One group, system or open. | Score descending, accepted time ascending, then submission number ascending. Each participant has a distinct group rank. Main winners have group rank within the configured winning places, including a zero score in a winning place. |
+| Other Guess final boards | Unavailable. | One group, system or open. | Positive scores at the winning cutoff qualify, including ties; time does not break score ties. |
 | Creative | Unavailable. | One group, system or open. | Judging scores ranked within each recorded group; ties share ranks. Existing judging-method qualification/quorum still applies. |
 | CheckIn / Code Swap | Unavailable. | One Contest group; cooperative rooms remain separate. | First qualifying rooms win as whole rooms; `winners_per_group` must be a positive whole multiple of room size. |
 | Vote | Unavailable. | One group. | Option winners selected by `top_n` or `least_n`; shared participant winner-count edits cannot change this immutable option strategy. |
