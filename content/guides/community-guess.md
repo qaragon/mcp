@@ -81,7 +81,7 @@ Approved Space membership, normal admission and the shared opening/closing windo
 
 ## Closure and results
 
-Scheduled closure, or the creator's existing Guess close operation, waits for already-accepted recording work. Guess then grades the final lists, stores a typed breakdown in `Participation.result.graded_sheet`, ranks positive scores and includes cutoff ties under the configured winner count. Accepted-on-time work is not made late by a delayed worker.
+Scheduled closure, or the creator's existing Guess close operation, waits for already-accepted recording work. Guess then grades the final lists, stores a typed breakdown in `Participation.result.graded_sheet`, ranks Word Chain and Word Reveal players by score, accepted time and submission number, assigning distinct positions and awarding the configured group places. Other Guess boards include positive-score cutoff ties. Accepted-on-time work is not made late by a delayed worker.
 
 Result/scoreboard reads return `409 RESULTS_PENDING` until final settlement. Normal Contest completion and reward/webhook behavior apply. A completed graded sheet has `type: "guess_board"`, total `score`, `possible_points`, and per-input `answers` containing `position`, `submitted`, `correct`, awarded `points` and any corresponding `expected` answer. The settled board read supplies the complete accepted answer set.
 
