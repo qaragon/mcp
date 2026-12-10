@@ -34,7 +34,7 @@ Use the shared `POST /v2/contests` route with normal Space, title, timing, rewar
   "source_variant": "word_reveal",
   "board_id": "word_reveal:community-kitchen-v1",
   "submission_policy": "final_board",
-  "matching_rule": "by_position",
+  "matching_rule": "any_order",
   "clue_strategy": "initial_random"
 }
 ```
@@ -46,7 +46,7 @@ Recommended tenant presets:
 | Variant | Clues | Matching |
 | --- | --- | --- |
 | Word Chain | `initial_random` | `by_position` |
-| Word Reveal | `initial_random` | `by_position` |
+| Word Reveal | `initial_random` | `any_order` |
 | Fans Feud | `hidden` | `any_order` |
 
 Display positions are explicit zero-based positions. `by_position` grades the corresponding slots. `any_order` matches the answer set and scores each accepted answer at most once. Chain relationships belong to the prepared content; they introduce no live unlocking or host transitions. Clue strategy is independent of matching.
@@ -56,6 +56,15 @@ Display positions are explicit zero-based positions. `by_position` grades the co
 Qaragon generates each random mask once during Contest creation and saves its `MaskedText` alongside that Contest's private answer. All participants and repeated reads use the saved mask; a refresh, a different server replica or a later masking-code change does not select another letter. The shared question library keeps complete reusable boards and does not store Contest-specific masks. A new Contest using the same board gets its own selection. Clients receive only the existing slot `clue` and must keep all given letters fixed while editing; they submit complete answer text, including those letters.
 
 The existing `initial` strategy shows only the first character of each word, and `length` masks characters while preserving word separators. `hidden` reveals neither letters nor length. Those strategies retain their existing deterministic projection. Existing Contests keep their saved strategy and are not upgraded or backfilled. The creator-only configuration read remains trusted server-side data; never forward its hidden answer key to a participant app.
+
+## Creator preview
+
+A creator can try a saved Word Chain or Word Reveal Contest before it opens. Forward the authenticated creator's identity on both calls.
+
+1. `GET /v2/contests/{id}/preview` returns the playable board in `data`. Display its `prompt` and ordered slot clues. The Contest title can be different from the question. The preview always presents the playable version, including after settlement.
+2. `POST /v2/contests/{id}/preview/grade` accepts `{"answers":["Rice","","Land"]}` for a three-slot board. Send one string per slot, including blanks. The response has `data.score`, `data.possible_points` and one mark per input with its position, submitted text, correctness and points. Word Chain checks positions. Word Reveal applies the matching rule saved for that Contest.
+
+Checking answers is repeatable and has no effect on submissions, participation, standings or rewards. The API returns 403 to a different member of the owning tenant and 422 for a Contest without preview support.
 
 ## Read and submit
 
