@@ -12,6 +12,8 @@ Grading, score adjustment, ranking, tie-breaking, winner selection and reward fu
 
 Pre-enrollment uses the shared admission rules for every Contest type. Before recording registration, check Space access and membership, creator blocks, mandatory experience qualification and the tenant-enabled configured eligibility rules. The enrollment window and the requirement for the Contest to use enrollment also apply. Registration does not require an existing enrollment; actual participation still does unless the experience supplies an enrollment exemption.
 
+Core accepts a schedule change for a Contest with pre-enrollment when the request arrives at least five minutes before the saved enrollment deadline and the proposed schedule is valid. Moving the start preserves the enrollment opening time and the configured gap between enrollment close and play start. Changing only the end leaves the window in place. Code Swap forms rooms at the saved enrollment deadline.
+
 The `member_can_enroll` advisory uses the same access and eligibility decision as the enrollment endpoint. A rejected registration creates no enrollment and cannot enter a downstream enrolled roster, such as Code Swap room formation. Enrollment remains separate from accepted participation: registering does not bypass the existing first-submission admission check or establish durable entry.
 
 Enrollment and submissions resolve their Participation Space through `contests.HostingService`. An explicit `space_id` requires an accepted, participation-enabled hosting in the requesting tenant’s Space and Venue; omission selects the Contest’s home Space. Eligibility and access are evaluated through the resolved Participation Space without changing the Contest’s own Space.
@@ -22,7 +24,7 @@ Core’s shared `HostingService` also resolves the Participation Space from a sa
 
 ## Submission zones
 
-Zone Advantage is available only for MC/Quiz and its Moment variant. It encourages prompt submission where external tools could supply answers. Other primitives reject supplied `zone_advantage`; Prediction ranks raw earned percentages and does not apply zone deductions. Zone configuration is derived by the MC module.
+Creators and tenants can set `zone_advantage` when creating a Quiz, Moment, Prediction, Word Chain or Word Reveal. Omitting it or setting it to zero leaves the earned score unchanged. Other types retain their own scoring rules.
 
 Zones compare authoritative submission timestamps at microsecond precision within the same Contest group. A participant's personal start time and queue-processing duration do not determine their zone. With one group, the comparison includes the whole Contest. With several groups, each group's turnout and submission times determine only that group's zone boundaries.
 
@@ -30,7 +32,7 @@ Adding, removing or changing submissions in group B must leave group A's zone as
 
 Zone Advantage controls the strength of the deduction configuration. It does not configure ranking tie-breakers. Setting it to zero disables zone deductions while leaving the applicable ranking rule intact.
 
-For MC and Moment, the configuration uses green/blue/orange/red bands of 30%/20%/20%/30%. Deductions are generated from Zone Advantage and the question count: `ceil(zone_index × zone_advantage × 100 / question_count)`, with indices 0–3. Non-green deductions are capped at 32%; if orange exceeds 25%, red uses the orange deduction. Small-group rounding and equal submission timestamps use the existing boundary algorithm. The group-scope correction preserves that algorithm.
+The configuration uses green/blue/orange/red bands of 30%/20%/20%/30%. Deductions are generated from Zone Advantage and the number of scorable items (questions, selected Prediction items or board answers): `ceil(zone_index × zone_advantage × 100 / item_count)`, with indices 0–3. Non-green deductions are capped at 32%; if orange exceeds 25%, red uses the orange deduction. Small-group rounding and equal submission timestamps use the existing boundary algorithm. The group-scope correction preserves that algorithm.
 
 The deduction is a proportion of the earned percentage score:
 
@@ -52,18 +54,14 @@ Alice ranks above Bob on adjusted score. No tie-break is needed for these entrie
 
 ## Ranking and winning places
 
-The MC/Moment result flow is:
+Quiz, Moment, Prediction, Word Chain and Word Reveal share the same four steps.
 
-1. Grade answers to obtain raw points and a raw percentage score.
-2. Determine each participant's zone within their Contest group and apply its deduction.
-3. Rank adjusted percentage scores descending. Earlier accepted submission time (microseconds) resolves equal adjusted scores, followed by lower Contest submission number for an exact tie.
-4. Assign global and group ranks. Select winners using group rank, `winners_per_group` and the minimum adjusted score of 25%.
+1. Grade the submitted answers using the game’s rules. Retain the raw points and earned percentage.
+2. Apply the saved submission-zone deduction, if configured, within each recorded Contest group.
+3. Rank by adjusted percentage descending, then server acceptance time in microseconds ascending, then Contest submission number ascending. Each participant receives a distinct position within their group.
+4. Settle the main reward for each participant whose group rank is within `winners_per_group`, including a participant with a zero score. Positional rewards use the same saved group rank.
 
-Zone Advantage zero still leaves step 3's submission-time tie-break in effect. A queue delay does not replace the accepted timestamp with processing time.
-
-Prediction uses the same percentage-score, submission-time and group-winning-place rules without step 2.
-
-For these types, three groups with two winning places each permit up to six qualifying winners. Empty groups and participants below the minimum score can reduce that count. Other primitives have their own native winner rules; the shared winner-count field alone does not define how ties or qualification work.
+For example, three groups with two winning places each can have six main winners. A group with one participant awards one place. Live Prediction uses the same adjustment and ranking as final results. Only final settlement records rewards.
 
 ## Bonus rewards
 
@@ -85,9 +83,7 @@ Code Swap uses a different cooperative mechanic: members exchange codes within a
 
 | Type or variant | Zone Advantage | Competitive grouping | Native winner rule |
 | --- | --- | --- | --- |
-| MC / Quiz / Moment | Optional; zero disables deductions. | One group, system or open. | Group winning places; minimum adjusted score 25%; equal scores ordered by accepted submission time. |
-| Prediction | Unavailable. | One group, system or open. | Group winning places; minimum raw percentage 25%; equal scores ordered by accepted submission time. |
-| Word Chain and Word Reveal | Unavailable. | One group, system or open. | Score descending, accepted time ascending, then submission number ascending. Each participant has a distinct group rank. Main winners have group rank within the configured winning places, including a zero score in a winning place. |
+| Quiz, Moment, Prediction, Word Chain and Word Reveal | Optional; omitted or zero disables deductions. | One group, system or open. | Distinct group places ordered by adjusted score, accepted time and submission number. Every place within the configured winner count wins. |
 | Other Guess final boards | Unavailable. | One group, system or open. | Positive scores at the winning cutoff qualify, including ties; time does not break score ties. |
 | Creative | Unavailable. | One group, system or open. | Judging scores ranked within each recorded group; ties share ranks. Existing judging-method qualification/quorum still applies. |
 | CheckIn / Code Swap | Unavailable. | One Contest group; cooperative rooms remain separate. | First qualifying rooms win as whole rooms; `winners_per_group` must be a positive whole multiple of room size. |
@@ -99,4 +95,4 @@ Create and permitted updates delegate configuration validation to the owning mod
 
 The canonical sources are Core's `docs/domain-language.md` and this guide. The infra task `mcp:guides` copies them unchanged into the MCP bundle; `mcp:contract` runs that task when preparing the developer catalog. MCP publishes both resources. Its tenant-integration prompt directs agents to the relevant glossary sections and includes the Contest rules. The developer plugin reads them from MCP rather than maintaining another set of rules.
 
-When changing grading, zones, grouping or winner selection, update the relevant rule and add a behavior test. The Content regression tests cover group independence, single-group boundaries, disabled deductions and final ranking/winner selection. MCP tests verify that both documents can be read and are included in integration prompts.
+When changing grading, zones, grouping or winner selection, update the relevant rule and add a behavior test. Core regression tests cover group independence, single-group boundaries, disabled deductions and final ranking/winner selection. Content tests cover raw grades and delivery. MCP tests verify that both documents can be read and are included in integration prompts.

@@ -152,7 +152,7 @@ These state names describe different facts. Each Contest type defines which stat
 | **Submission time** | The authoritative time a participant's submission is accepted. It is distinct from time spent playing or time spent waiting for processing. |
 | **Submission zone** | A band determined by a participant's submission time relative to submissions in the same Contest group. |
 | **Zone penalty** | The score deduction configured for a submission zone. It affects the adjusted score. |
-| **Zone Advantage** | The MC/Quiz/Moment creation setting controlling the strength of group-scoped submission-zone deductions. It encourages prompt submission; it does not configure ranking tie-breakers and is unavailable on other primitives. |
+| **Zone Advantage** | An optional Contest creation setting that controls the strength of submission-zone deductions within each group. Quiz, Moment, Prediction, Word Chain and Word Reveal support it. An omitted or zero value leaves the raw score unchanged. |
 | **Ranking** | Ordering competitors using the applicable comparison and tie-breaking rules. It is distinct from grading input or selecting winners. |
 | **Tie-breaking** | Resolving equal ranking values using an additional declared criterion. Whether ties remain shared is part of the applicable ranking/winner rule. |
 | **Winning places** | The configured number of positions from which winners may be selected in a Contest group. Qualification and tie rules determine the actual winner count. |
