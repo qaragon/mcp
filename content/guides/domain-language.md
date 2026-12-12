@@ -146,6 +146,7 @@ These state names describe different facts. Each Contest type defines which stat
 | **Play window** | The Contest's opening and closing times, shared by its participants. |
 | **Play duration** | An optional time allowance measured from a particular participant's authoritative start. It is different from the Contest's play window. |
 | **Score** | Points earned under the Contest's grading rules. |
+| **Participation points** | A participant’s contribution to cumulative standings from a settled Contest. This includes base points for participating and, where applicable, a performance component weighted by submission zone. |
 | **Grading** | Evaluating submitted input under the Contest type's rules to produce its native assessment, such as correctness and earned points. |
 | **Raw score** | The score earned before any configured score adjustment. |
 | **Adjusted score** | The score used for comparison after applicable adjustments, such as submission-zone deductions. |

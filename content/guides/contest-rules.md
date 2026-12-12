@@ -58,10 +58,22 @@ Quiz, Moment, Prediction, Word Chain and Word Reveal share the same four steps.
 
 1. Grade the submitted answers using the game’s rules. Retain the raw points and earned percentage.
 2. Apply the saved submission-zone deduction, if configured, within each recorded Contest group.
-3. Rank by adjusted percentage descending, then server acceptance time in microseconds ascending, then Contest submission number ascending. Each participant receives a distinct position within their group.
+3. Rank by adjusted percentage descending, then server acceptance time in microseconds ascending, then Contest submission number ascending. Save both the distinct group rank and the Contest global rank, including for grouped word games. Use full precision to rank and round final percentages to at most three decimal places.
 4. Settle the main reward for each participant whose group rank is within `winners_per_group`, including a participant with a zero score. Positional rewards use the same saved group rank.
 
-For example, three groups with two winning places each can have six main winners. A group with one participant awards one place. Live Prediction uses the same adjustment and ranking as final results. Only final settlement records rewards.
+For example, three groups with two winning places each can have six main winners. A group with one participant awards one place. Live Prediction uses the same adjustment and ranking as final results. Only final settlement records rewards and participation points.
+
+## Participation points
+
+Each actual participant earns 2 base points at settlement. Enrollment alone earns nothing. A scored participation earns up to 8 additional points from the raw performance percentage and the participant’s submission zone.
+
+```text
+participation points = 2 + 8 × (raw percentage / 100) × zone multiplier
+```
+
+The multiplier is 1 with zones disabled or in Green, 0.75 in Blue, 0.5 in Orange and 0.25 in Red. Round the final points to three decimal places. For example, a 90% score in Red with a 20% deduction ranks at 72% and earns 3.8 points. Participation points contribute to cumulative standings. Contest winners and positional rewards still follow the Contest’s own rules.
+
+Creative uses the judging method’s unrounded percentage. Vote and Code Swap have no individual percentage and award 2 points per participant. Previously completed Contests retain their recorded results.
 
 ## Bonus rewards
 
