@@ -12,6 +12,11 @@ Tenant applications call Qaragon from a tenant-owned backend for frontend (BFF).
 
 The MCP server publishes documentation and public API contracts only. It does not authenticate tenants, access tenant data, or proxy API requests.
 
+A tenant key identifies the tenant. Omitting `X-Acting-As` leaves the actor
+unset, including on reads. For guest discovery that requires an identity,
+use an active unprivileged viewer belonging to the tenant. A profile ID in a
+URL identifies the requested profile. Never use it to pick the acting identity.
+
 ## Contract-first development
 
 Use `qaragon://api/openapi.json` as the source of truth for paths, operation IDs, authentication, parameters, and request and response schemas. Use the `search_api` tool to find an operation and `describe_operation` for its full contract. Do not infer endpoints from examples or internal service names.

@@ -43,6 +43,7 @@ func TestGameGuidesArePublishedAndIncludedInIntegrationPrompts(t *testing.T) {
 		{"community-guess", "Build non-hosted Word Reveal", "final_board"},
 		{"community-guess", "Build Word Reveal", "final_board"},
 		{"community-guess", "Build word_reveal", "final_board"},
+		{"prediction", "Build a Prediction Contest", "/v2/prediction-slips"},
 		{"moment", "Build Moment image contests", "source_variant: \"moment\""},
 		{"moment", "Build Moment video contests", "\"type\":\"video\""},
 		{"community-guess", "Build non-hosted Word Chain", "final_board"},

@@ -88,6 +88,10 @@ and a `brief` of up to 300 characters. The synchronous success response contains
 creator explicitly saves it using the private-board create operation. Creators can
 request a difficulty in the brief or describe their audience (for example, first
 graders). When the brief gives no difficulty guidance, the suggestion defaults to medium.
+Creator-requested Word Chain suggestions default to four linked words. A brief such
+as “a five-word kitchen chain” requests a different length (3–9 words). A count outside this range returns HTTP 422 with
+`unsupported_word_count`. The creator can change the count or omit it to use four.
+This rejection uses no suggestion quota.
 
 Platform operators set `tenants.ai_board_limit` to the tenant's allowance. The
 default of zero disables suggestions. A successful suggestion uses one unit in its

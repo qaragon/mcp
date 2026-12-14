@@ -258,16 +258,16 @@ Community self-play answer boards and hosted Games can reuse the same prepared c
 | --- | --- |
 | **Prediction event** | A scheduled occurrence with outcomes that participants can predict, such as a football match or a creator-defined event. |
 | **Event family** | A classification identifying the domain of an event, such as football, used to interpret its items and outcomes. |
-| **Event provider** | The source supplying event information and results. It can be an external catalog provider or a creator defining an event. |
+| **Event provider** | The source supplying event information and results to the Prediction catalog. |
+| **Custom event** | In the approved Core design, a Prediction event defined within a creator’s private slip. Each Contest has its own creator-confirmed outcome. |
 | **Event ingestion** | Bringing event information from a provider into the reusable prediction catalog. It is separate from creating a Contest using those events. |
 | **Event template** | A reusable definition of the prediction items available for a kind of event. |
 | **Prediction item** | One question about an event's outcome, such as the match winner or number of goals. An event may expose several items. |
 | **Prediction option** | A permitted selection for an item, with its applicable point value. |
-| **Prediction slip** | A reusable selection of events and per-event items configured for a Prediction Contest. It is distinct from the participant's submitted selections. |
-| **Curated slip** | A prepared prediction slip offered for reuse rather than assembled independently by each creator. |
-| **Double Up** | A slip item setting that doubles that item's awarded point value. It is independent of submission-zone deductions. |
-| **Event result** | The recorded outcome used to determine correct predictions for an event. Result approval and Contest settlement are separate steps. |
-| **Event result approval** | Confirmation that a recorded outcome is ready to be used for grading, automatically under the provider's policy or through authorized review. |
+| **Prediction slip** | In the approved Core design, a creator’s private, reusable selection of events and items for hosting Prediction Contests. Participants submit their own choices against the saved Contest content. |
+| **Double Up** | An option the creator enables for a Prediction item. A player who chooses it earns twice the selected option’s points if correct and loses twice its points if wrong. It is independent of submission-zone deductions. |
+| **Event result** | The outcome used to determine correct predictions. Provider outcomes belong to the catalog event. Custom outcomes belong to the Contest. The Contest creator can read the saved custom outcome and its confirmation status on the Contest slip after submissions close. Result approval and Contest settlement are separate steps. |
+| **Event result approval** | Confirmation that a recorded outcome is ready to be used for grading, under the provider's policy, through authorized review or by the Contest creator for a custom event. |
 
 ## Content preparation and AI
 
