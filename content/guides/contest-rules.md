@@ -52,6 +52,40 @@ For example, these two entries belong to a larger group:
 
 Alice ranks above Bob on adjusted score. No tie-break is needed for these entries. Another group's earlier submissions must not move Alice or Bob into different zones.
 
+## Contest content snapshots
+
+Core saves a fixed copy of the playable content on each Quiz, Moment, Prediction, Word Chain and Word Reveal Contest. A creator can edit, reuse or delete the original without changing existing Contests.
+
+## Quiz and Moment question sheets
+
+Shared question search, topics, difficulty counts, community sheets and Daily Quiz selection use only public questions in the current tenant. Owners retain access to their private questions in their library. A community sheet saves a copy for its creator. Later changes to the question bank leave that copy intact.
+
+Only the owner can host a Contest using a question sheet, even when the sheet is public. The snapshot preserves question order, media references, options, solutions and point values. Cancellation and completion leave the library unchanged.
+
+A Moment sheet requires an image or video on every question. The creator can preview answers before play. Shared sheet previews hide the key from other members. The Contest view hides answers from players until Core records closure, including any time spent waiting for accepted submissions to finish.
+
+Grade each question once. If a submission contains more than one answer for a question number, use the last answer for both the score and the graded sheet. Ignore answers for question numbers outside the sheet. An unanswered question earns zero points.
+
+## Prediction grading in Core
+
+In the approved Core design, Prediction slips are private to the creator. Only the owner can host with a slip. Hosting requires an explicit creator identity even when the owner also owns the tenant. Creators may save incomplete slips. Hosting requires at least one event and at least one selected question per event. Participants play from the saved Contest snapshot.
+
+Creators can close submissions before or at the earliest selected event start. The limit covers both provider and custom events. Apply it when creating a Contest and when rescheduling against the saved Contest events.
+
+Provider events supply their approved outcomes to each Contest using them. During migration, automatic approval stays off. A verified Qaragon operator approves shared provider results manually. Changing an approved outcome before grading clears its approval. The corrected outcome needs fresh approval. Each hosted custom event needs an explicit end after its start, including template events. Only the Contest creator can enter and confirm its outcome, once the Contest has closed and that event has ended. Final grading waits for closure and all required outcomes. Editing or deleting the slip leaves the saved choices and result entry intact.
+
+On a closed or completed Prediction Contest, the creator can read each custom event’s saved result and confirmation status on the Contest slip. Participants receive the answer key after completion. Provider review stays separate from creator confirmation.
+
+After submissions close, Core schedules one lookup per shared fixture for ten minutes after the fixture ends. Unfinished fixtures and failed lookups get ten retries at ten-minute intervals. Exhausted retries leave an unapproved `no_result` for operator review. A provider response cannot replace a result already entered.
+
+Provider-only Contests refresh provisional standings every ten minutes after submissions close until settlement or cancellation. A failed lookup leaves the last successful scoreboard in place. A refresh uses the same saved selections and evaluator as final grading. It can update the scoreboard and notify subscribers, but cannot approve an outcome or award rewards.
+
+Use the last choice for each event and item in the Contest snapshot, including its Double Up selection. Apply approved outcomes to the original event and item identities. Look up the selected option by index in the saved options. Use its saved point value and display text. A normal correct choice earns its points and a normal wrong choice earns zero.
+
+Double Up applies only when the creator allows it for the item and the participant chooses it. For a 3-point choice the player earns 6 points if correct or loses 6 if wrong. Unanswered and unresolved items contribute zero. Both live and final grades add the signed points shown on the participant’s graded slip.
+
+Use the slip’s maximum for everyone. Sum the highest option value on each selected item, doubling it wherever the creator allows Double Up. A player’s decision to use Double Up changes only their earned points. Keep the signed total and floor its percentage at zero before applying zone deductions, ranking and participation points. A player who finishes with −6 points retains that score and earns 0% plus the two base participation points.
+
 ## Ranking and winning places
 
 Quiz, Moment, Prediction, Word Chain and Word Reveal share the same four steps.

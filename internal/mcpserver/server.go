@@ -34,6 +34,7 @@ var guideFiles = map[string]string{
 	"content-review":     "content-review.md",
 	"recurring-contests": "recurring-contests.md",
 	"moment":             "moment.md",
+	"prediction":         "prediction.md",
 }
 
 // New registers tools, prompts, and resources backed only by public artifacts.
@@ -207,6 +208,9 @@ func New(api *catalog.Catalog, guidesDir string) *mcp.Server {
 			gameGuide = "\n\nFind the Minority game guide:\n" + guides["find-the-minority"]
 		}
 		goalText := strings.NewReplacer("-", " ", "_", " ").Replace(strings.ToLower(goal))
+		if strings.Contains(goalText, "prediction") {
+			gameGuide += "\n\nPrediction guide:\n" + guides["prediction"]
+		}
 		if strings.Contains(goalText, "moment") {
 			gameGuide += "\n\nMoment MCQ variant guide:\n" + guides["moment"]
 		}

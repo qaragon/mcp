@@ -46,29 +46,26 @@ recovery workflow or keep retrying until it creates something.
 
 | Selection | Source |
 | --- | --- |
-| Quiz (`mc`) | Content's existing topic/category and per-difficulty availability APIs, then its adhoc community-sheet preparation. Sample up to the configured question count. |
-| Prediction (`prediction`) | Content prepares a tenant-owned slip from the first usable saved event Highlight before the tenant's day ends. It returns only the slip ID, event count and submission deadline. |
+| Quiz (`mc`) | Core samples public Quiz questions in the tenant by topic and difficulty, up to the configured question count, and saves a community sheet for the configured creator. |
+| Prediction (`prediction`) | Core creates a private slip for the configured creator using the first usable Highlight before the tenant's local day ends. |
 | Word Chain (`guess` / `word_chain`) | Published shared chain boards. |
 | Word Reveal (`guess` / `word_reveal`) | Published multi-answer boards in the configured language. |
 
 Code Swap, Moment and Creative are excluded from this automation. Hosted Games
 are separate experiences. Prediction needs a usable published event Highlight and
 normal prediction questions. Missing Highlights or questions skip the day.
-Quiz uses the existing tenant question bank, not AI generation. Word Chain
-currently requires English. `language` selects the word-board library;
-Quiz availability is determined by Content's existing topic bank.
+Quiz uses the same generation service as creator-requested community sheets.
+It reads the tenant's question bank in PostgreSQL. Quiz generation needs no
+OpenSearch connection. Word Chain requires English. `language` selects the
+word-board library.
 
-`platform/content/contentcatalog` calls Content's existing APIs over the private
-service network with the verified tenant and configured creator identity.
-Core does not query OpenSearch, Content SQL or API-Football. Content owns topic
-sampling, sheet/slip preparation and source validation. `CONTENT_SERVICE_URL`
-defaults to `http://content:4000`; override only for a different private topology.
-Prediction uses `POST /v2/prediction-slips/from-highlights`, also available to
-authenticated tenants through the public gateway. The request contains only
-`before`, the tenant's local day end. Content owns Highlight order, event
-materialization, usable-question selection and ordinary slip creation. Core
-receives only the prepared slip's ID, event count and submission deadline. No
-suitable Highlight skips the day. Preparation performs no ingestion or model calls.
+Daily reads saved UTC editions in date order and follows the editorial order
+within each edition. It selects all usable questions on one scheduled fixture
+with Double Up off. The fixture retains its kickoff time. The Contest deadline
+uses the existing rule of rounding down to the minute. The same service handles
+`POST /v2/prediction-slips/from-highlights` for the authenticated actor. Its
+`before` value must be in the next 25 hours. A missing selection skips the day.
+Preparation performs no ingestion or model calls.
 
 Shared event content does not determine slip ownership. The prepared slip always
 belongs to the authenticated tenant and acting identity; request-body owner,
@@ -94,6 +91,7 @@ Content-Type: application/json
 {
   "space_id": "TENANT_GENERAL_SPACE_ID",
   "title": "FC Daily",
+  "use_content_title": true,
   "publish_to_feed": false,
   "time_zone": "Africa/Lagos",
   "creation_time": "04:00",
@@ -112,6 +110,8 @@ Content-Type: application/json
   "enabled": false
 }
 ```
+
+When `use_content_title` is true, each new automated Contest takes its title from the selected Quiz topic, Prediction event name, or word board prompt. A missing, blank or overlong title falls back to the configured `title`. By default all editions use the configured title.
 
 The optional `publish_to_feed` setting defaults to true. Each newly scheduled Contest keeps the setting in effect at creation. Set it to false to skip feed items for that edition throughout its lifecycle, including countdowns and results. The Contest still appears in Daily. Earlier editions keep their original publication behavior. Manually created Contests publish as usual.
 
@@ -141,12 +141,11 @@ Contests for both HTTP and automation. Application wiring binds repositories,
 content clients, queue infrastructure and existing lifecycle/feed callbacks.
 Lower platform packages remain independent of this experience and concrete Games.
 
-A short transaction claims the dated attempt. Remote source preparation runs
-outside SQL transactions. The final transaction rechecks the Space and commits
-the Contest, primitive content, accepted self-hosting, created outbox event,
-and successful run together. Lifecycle/feed hooks follow
-commit, using existing delivery behavior. A prepared Puzzle sheet/slip can
-remain if later Contest creation fails; no distributed rollback is introduced.
+A short transaction claims the dated attempt. The final transaction rechecks
+the Space and commits the generated Quiz sheet or private Prediction slip,
+Contest, primitive content, accepted self-hosting, created outbox event and
+successful run together. Lifecycle and feed hooks run after commit. A failed
+transaction leaves no generated sheet or slip.
 
 ## Independent content preparation and review
 
@@ -214,10 +213,9 @@ It creates once using a stable idempotency key; any existing configuration for
 that Space is retained, including changed title/time or a later disable choice.
 There is no hardcoded email, tenant ID or staging Space ID in application code.
 
-Deploy Auth's original-request-method fix first, so actor-less writes cannot
-inherit the tenant's discovery owner. Then deploy Content with highlighted-slip
-preparation before Core uses it, followed by the matching Qaragon schema/routes,
-gateway and Branda. Once the General
+As part of the coordinated migration, verify the shared fixture catalog,
+saved event Highlights and the scheduler creator before switching traffic.
+Once the General
 Space map exists, no manual configuration API call is needed for FansContest's
 initial Daily setup. Other tenants/Spaces remain opt-in. Provisioning, reviewer
 assignment, approval of library content and existing queue health checks are in the
